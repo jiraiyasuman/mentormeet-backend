@@ -1,0 +1,363 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+    min-response-size: 2048
+    mime-types:
+      - application/json
+      - text/html
+      - text/plain
+      - text/css
+      - application/javascript
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+spring:
+  application:
+    name: 1-on-1-mentor-meet-labmetrix-internships-backend
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  # ==========================================
+  # SUPABASE POSTGRESQL DATABASE
+  # ==========================================
+  datasource:
+    url: ${SUPABASE_DB_URL}
+    username: ${SUPABASE_DB_USERNAME}
+    password: ${SUPABASE_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    type: com.zaxxer.hikari.HikariDataSource
+    # ========================================
+    # HIKARI CONNECTION POOL
+    # ========================================
+    hikari:
+      pool-name: MentorMeetHikariPool
+      minimum-idle: 2
+      maximum-pool-size: 10
+      connection-timeout: 30000
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      validation-timeout: 5000
+      keepalive-time: 120000
+      auto-commit: true
+      register-mbeans: true
+      initialization-fail-timeout: 10000
+      data-source-properties:
+        ApplicationName: mentor-meet-backend
+        connectTimeout: 10
+        socketTimeout: 30
+        tcpKeepAlive: true
+        reWriteBatchedInserts: true
+  # ==========================================
+  # JPA AND HIBERNATE
+  # ==========================================
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: public
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+          batch_size: 30
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        generate_statistics: false
+        cache:
+          use_second_level_cache: false
+          use_query_cache: false
+        query:
+          fail_on_pagination_over_collection_fetch: true
+  # ==========================================
+  # FLYWAY DATABASE MIGRATIONS
+  # ==========================================
+  sql:
+    init:
+      mode: never
+  flyway:
+    default-schema: public
+    schemas:
+      - public
+    table: flyway_schema_history
+    fail-on-missing-locations: true
+    out-of-order: false
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    clean-disabled: true
+  # ==========================================
+  # MONGODB AND REDIS
+  # ==========================================
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+      uuid-representation: standard
+      auto-index-creation: false
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      username: ${REDIS_USERNAME:default}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 3s
+      connect-timeout: 3s
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:false}
+      lettuce:
+        shutdown-timeout: 200ms
+        pool:
+          enabled: true
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+          max-wait: 2s
+          time-between-eviction-runs: 30s
+  # ==========================================
+  # SPRING CACHE
+  # ==========================================
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+      cache-null-values: false
+      use-key-prefix: true
+      key-prefix: "mentor-meet:cache:"
+  # ==========================================
+  # SPRING AOP
+  # ==========================================
+  aop:
+    auto: true
+    proxy-target-class: true
+  # ==========================================
+  # JACKSON
+  # ==========================================
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: true
+  # ==========================================
+  # ASYNCHRONOUS TASK EXECUTION
+  # ==========================================
+  task:
+    execution:
+      thread-name-prefix: mentor-async-
+      pool:
+        core-size: 4
+        max-size: 16
+        queue-capacity: 200
+        keep-alive: 60s
+        allow-core-thread-timeout: true
+      shutdown:
+        await-termination: true
+        await-termination-period: 20s
+    scheduling:
+      thread-name-prefix: mentor-scheduler-
+      pool:
+        size: 4
+  # ==========================================
+  # MULTIPART REQUEST LIMITS
+  # ==========================================
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+# ============================================
+# APPLICATION-SPECIFIC CONFIGURATION
+# ============================================
+app:
+  # JWT authentication
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:videocall-application}
+    audience: ${JWT_AUDIENCE:videocall-api}
+    expiration: 900
+  # Refresh token lifetime in seconds
+  refresh-token:
+    expiration: 604800
+  # Custom Redis SWR cache configuration
+  cache:
+    enabled: true
+    profile:
+      soft-ttl: 60s
+      ttl-jitter: 10s
+      stale-window: 120s
+      refresh-ahead: 10s
+    single-flight:
+      lock-ttl: 30s
+      wait-timeout: 2s
+      poll-interval: 50ms
+    refresh:
+      core-pool-size: 4
+      max-pool-size: 8
+      queue-capacity: 100
+  # AOP monitoring
+  aop:
+    slow-method-threshold-ms: 1000
+  # Session configuration
+  session:
+    ringing-timeout: 30s
+    max-duration-minutes: 120
+  # Redis presence configuration
+  presence:
+    heartbeat-interval: 15s
+    ttl: 45s
+  # Secure messaging configuration
+  message:
+    max-payload-bytes: 20000
+    rate-limit-per-minute: 60
+    default-page-size: 20
+    max-page-size: 100
+  # Collaborative editor configuration
+  editor:
+    max-snapshot-bytes: 1048576
+  # Code execution configuration
+  execution:
+    max-concurrent-runs-per-session: 3
+  # Password reset
+  password-reset:
+    expiration: 15m
+  # Frontend CORS
+  cors:
+    allowed-origins:
+      - ${FRONTEND_URL:http://localhost:5173}
+# ============================================
+# SPRING BOOT ACTUATOR
+# ============================================
+management:
+  # Micrometer Tracing with OpenTelemetry OTLP HTTP exporter
+  tracing:
+    enabled: true
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.1}
+    propagation:
+      type: w3c
+  otlp:
+    tracing:
+      endpoint: ${OTEL_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+      timeout: 10s
+  opentelemetry:
+    resource-attributes:
+      service.name: ${spring.application.name}
+      service.version: ${info.app.version}
+      deployment.environment.name: ${APP_ENVIRONMENT:development}
+  server:
+    port: ${MANAGEMENT_PORT:9091}
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include:
+          - health
+          - info
+          - metrics
+          - prometheus
+          - caches
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include:
+            - livenessState
+        readiness:
+          include:
+            - readinessState
+            - db
+            - redis
+            - mongo
+  health:
+    db:
+      enabled: true
+    redis:
+      enabled: true
+    mongo:
+      enabled: true
+  # ==========================================
+  # PROMETHEUS METRICS
+  # ==========================================
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+        step: 30s
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      environment: ${APP_ENVIRONMENT:development}
+    enable:
+      jvm: true
+      process: true
+      system: true
+      hikaricp: true
+      http: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        application.service.execution: true
+      slo:
+        http.server.requests:
+          - 50ms
+          - 100ms
+          - 250ms
+          - 500ms
+          - 1s
+          - 2s
+        application.service.execution:
+          - 50ms
+          - 100ms
+          - 250ms
+          - 500ms
+          - 1s
+          - 2s
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: false
+info:
+  app:
+    name: Mentor Meet Backend
+    description: One-to-one mentor student collaboration platform
+    version: 1.0.0
+    java-version: 17
+# ============================================
+# SLF4J AND LOGBACK LOGGING
+# ============================================
+logging:
+  level:
+    root: INFO
+    com.__on_1_mentor_meet_labmetrix_internships_backend: INFO
+    com.__on_1_mentor_meet_labmetrix_internships_backend.service.impl: DEBUG
+    com.__on_1_mentor_meet_labmetrix_internships_backend.aop: INFO
+    com.__on_1_mentor_meet_labmetrix_internships_backend.aspect: INFO
+    org.flywaydb: INFO
+    org.springframework.security: WARN
+    org.springframework.data.redis: WARN
+    org.springframework.data.mongodb: WARN
+    org.mongodb.driver: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: "OFF"
+    com.zaxxer.hikari: INFO
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [correlationId=%X{correlationId:-N/A}] [traceId=%X{traceId:-N/A} spanId=%X{spanId:-N/A}] %-5level %logger{36} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [correlationId=%X{correlationId:-N/A}] [traceId=%X{traceId:-N/A} spanId=%X{spanId:-N/A}] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/mentor-meet-backend.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 30
+      total-size-cap: 1GB

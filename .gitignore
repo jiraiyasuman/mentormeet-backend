@@ -1,0 +1,23 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Maven
+target/
+
+# Application logs
+logs/
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse / STS
+.settings/
+.classpath
+.project
+
+# VS Code
+.vscode/
