@@ -22,18 +22,19 @@ public class JwtService {
 
     private final JwtEncoder jwtEncoder;
 
-    @Value("${app.jwt.issuer}")
-    private String issuer;
+    private final String issuer;
+    private final String audience;
 
-    @Value("${app.jwt.expiration}")
-    private long expiration;
+    private final long expiration;
 
     @Autowired
-    public JwtService(JwtEncoder jwtEncoder, @Value("${app.jwt.issuer}") String issuer, @Value("${app.jwt.expiration}") long expiration) {
+    public JwtService(JwtEncoder jwtEncoder, @Value("${app.jwt.issuer}") String issuer, @Value("${app.jwt.expiration}") long expiration, @Value("${app.jwt.audience}") String audience) {
 		super();
 		this.jwtEncoder = jwtEncoder;
 		this.issuer = issuer;
-		this.expiration = expiration;
+		if (expiration <= 0 || issuer.isBlank() || audience.isBlank()) throw new IllegalArgumentException("Invalid JWT settings");
+        this.expiration = expiration;
+        this.audience = audience;
 	}
 
 	// Common JWT generation logic
@@ -50,7 +51,7 @@ public class JwtService {
 
                 .subject(role.name() + ":" + userId)
 
-                .audience(List.of("videocall-api"))
+                .audience(List.of(audience))
 
                 .issuedAt(now)
 

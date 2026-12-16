@@ -28,6 +28,7 @@ public class MentorSessionServiceImpl implements MentorSessionService {
     private final MentorshipRepository links;
     private final SessionGuard guard;
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate dashboardJdbc;
     @Autowired
     public MentorSessionServiceImpl(MentorSessionRepository repo, MentorUserRepository mentors,
 			StudentUserRepository students, MentorshipRepository links, SessionGuard guard, StringRedisTemplate redis
@@ -51,6 +52,10 @@ public class MentorSessionServiceImpl implements MentorSessionService {
             if(guard.role(jwt)!=Role.STUDENT)throw SessionGuard.denied();
             if(minutes<1||minutes>120)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
             UUID student=guard.id(jwt);
+            dashboardJdbc.queryForObject("select id from mentor_user where id=? for update",UUID.class,mentor);
+            dashboardJdbc.queryForObject("select id from student_user where id=? for update",UUID.class,student);
+            Instant now=Instant.now();
+            if(dashboardJdbc.queryForObject("select count(*) from sessions where (mentor_id=? or student_id=?) and status in ('SCHEDULED','RINGING','ACTIVE') and scheduled_start<? and scheduled_start+duration_min*interval '1 minute'>?",Long.class,mentor,student,java.sql.Timestamp.from(now.plusSeconds(minutes*60L)),java.sql.Timestamp.from(now))>0)throw new ResponseStatusException(HttpStatus.CONFLICT,"Overlapping session");
             if(!links.existsByStudent_IdAndMentor_IdAndStatus(student,mentor,MentorshipStatus.ACTIVE))throw SessionGuard.denied();
             if(!Boolean.TRUE.equals(redis.hasKey("presence:MENTOR:"+mentor)))throw new ResponseStatusException(HttpStatus.CONFLICT,"Mentor offline");
             var busy=List.of(SessionStatus.RINGING,SessionStatus.ACTIVE);

@@ -12,7 +12,7 @@ import com.__on_1_mentor_meet_labmetrix_internships_backend.service.SessionGuard
 import com.__on_1_mentor_meet_labmetrix_internships_backend.util.CommonUtil;
 
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/api/v1")
 public class LogoutController {
     private final SessionGuard service;
     private final com.__on_1_mentor_meet_labmetrix_internships_backend.config.security.TokenBlacklistService blacklist;
@@ -22,7 +22,7 @@ public class LogoutController {
         this.blacklist = blacklist;
     }
     // Access token revocation is separate from refresh-family revocation.
-    @PostMapping("/logout")
+    @PostMapping({"/auth/logout","/mentor/logout","/student/logout"})
     public ResponseEntity<?> logout(@AuthenticationPrincipal Jwt jwt) {
         service.account(jwt);
         blacklist.blacklistToken(jwt);

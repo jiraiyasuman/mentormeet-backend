@@ -1,0 +1,7 @@
+
+# Local secrets
+.env
+.env.*
+!*.example
+runtime.env
+.docker-ci/

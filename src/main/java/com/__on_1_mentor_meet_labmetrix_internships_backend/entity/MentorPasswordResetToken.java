@@ -28,8 +28,15 @@ public class MentorPasswordResetToken extends BaseEntity{
 	private String token;
 	@Column(name = "expiry_date_time",nullable = false,updatable = false)
 	private LocalDateTime expiryDateTime;
-	@OneToOne(fetch = FetchType.EAGER,cascade = CascadeType.ALL)
-	@JoinColumn(name="mentor_user",nullable = false,updatable = false)
+	@OneToOne(
+		    fetch = FetchType.LAZY,
+		    optional = false
+		)
+		@JoinColumn(
+		    name = "mentor_user",
+		    nullable = false,
+		    updatable = false
+		)
 	private MentorUser mentorUser;
 	public int getId() {
 		return id;

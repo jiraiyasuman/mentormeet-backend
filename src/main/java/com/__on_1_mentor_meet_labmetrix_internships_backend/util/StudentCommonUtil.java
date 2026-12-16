@@ -63,7 +63,7 @@ public class StudentCommonUtil {
 		
 		StudentPasswordResetToken token = studentTokenRepository.save(mentorPasswordResetToken);
 		if(token != null) {
-			String endPointUrl = "http://localhost:8081/api/v1/mentor/reset-password";
+			String endPointUrl = "http://localhost:3000/template/student-forgot-password.html";
 			log.info("MentorCommonUtil{} : generateResetToken{} :  successMessage : 'reset Token generated successfully'");
 			return endPointUrl + "/"+ mentorPasswordResetToken.getToken();
 		}

@@ -11,11 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import com.__on_1_mentor_meet_labmetrix_internships_backend.config.security.JwtService;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.config.security.StudentUsernameBloomFilterService;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.dto.*;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.dto.ServiceViews.Profile;
@@ -30,21 +28,17 @@ public class StudentUserServiceImpl implements StudentUserService {
     private final StudentUserRepository repo;
     private final PasswordEncoder encoder;
     private final AuthenticationManager authenticationManager;
-    private final JwtService jwtService;
-    private final JwtDecoder decoder;
-    private final RefreshTokenService refreshTokens;
+    private final LoginTokenIssuer refreshTokens;
     private final StudentUsernameBloomFilterService bloom;
 
     @Autowired
     public StudentUserServiceImpl(StudentUserRepository repo, PasswordEncoder encoder,
     		@Qualifier("studentAuthenticationManager") AuthenticationManager authenticationManager,
-            JwtService jwtService, JwtDecoder decoder, RefreshTokenService refreshTokens,
+            LoginTokenIssuer refreshTokens,
             StudentUsernameBloomFilterService bloom) {
         this.repo = repo;
         this.encoder = encoder;
         this.authenticationManager = authenticationManager;
-        this.jwtService = jwtService;
-        this.decoder = decoder;
         this.refreshTokens = refreshTokens;
         this.bloom = bloom;
     }
@@ -111,9 +105,7 @@ public class StudentUserServiceImpl implements StudentUserService {
             throw invalidCredentials();
         }
         if (user == null || user.getStatus() != UserStatus.ACTIVE) throw invalidCredentials();
-        // Existing issue(Jwt) API requires a validated JWT. It mints the final pair.
-        var identity = decoder.decode(jwtService.generateStudentToken(user));
-        var tokens = refreshTokens.issue(identity);
+        var tokens = refreshTokens.issueForAuthenticatedUser(user.getId(), Role.STUDENT);
         return new LoginTokensDto(tokens.accessToken(), tokens.refreshToken(), "Bearer");
     }
 

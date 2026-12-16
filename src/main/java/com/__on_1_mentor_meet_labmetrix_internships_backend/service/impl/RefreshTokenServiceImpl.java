@@ -24,7 +24,9 @@ import com.__on_1_mentor_meet_labmetrix_internships_backend.config.security.JwtS
 import com.__on_1_mentor_meet_labmetrix_internships_backend.dto.*;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.dto.ServiceViews.*;
 @Service
-public class RefreshTokenServiceImpl implements RefreshTokenService {
+public class RefreshTokenServiceImpl implements RefreshTokenService, LoginTokenIssuer {
+    private final com.__on_1_mentor_meet_labmetrix_internships_backend.config.security.TokenBlacklistService blacklist;
+    private final long refreshExpiration;
     private final RefreshTokenRepository repo;
     private final MentorUserRepository mentors;
     private final StudentUserRepository students;
@@ -36,7 +38,8 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     @Autowired
     public RefreshTokenServiceImpl(RefreshTokenRepository repo, MentorUserRepository mentors,
 			StudentUserRepository students, SessionGuard guard, JwtService jwtService, JdbcTemplate jdbc,
-			EntityManager em) {
+			EntityManager em, com.__on_1_mentor_meet_labmetrix_internships_backend.config.security.TokenBlacklistService blacklist,
+            @org.springframework.beans.factory.annotation.Value("${app.refresh-token.expiration}") long refreshExpiration) {
 		super();
 		this.repo = repo;
 		this.mentors = mentors;
@@ -45,6 +48,9 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 		this.jwtService = jwtService;
 		this.jdbc = jdbc;
 		this.em = em;
+        this.blacklist = blacklist;
+        if (refreshExpiration <= 0) throw new IllegalArgumentException("Invalid refresh expiration");
+        this.refreshExpiration = refreshExpiration;
 	}
 	private String hash(String raw) {
         try {
@@ -89,17 +95,30 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     public Tokens issue(Jwt jwt) {
         try {
             guard.account(jwt);
-            var r=new RefreshToken();
-            if(guard.role(jwt)==Role.MENTOR)r.setMentor(mentors.findById(guard.id(jwt)).orElseThrow());
-            else r.setStudent(students.findById(guard.id(jwt)).orElseThrow());
+            return issueForAuthenticatedUser(guard.id(jwt), guard.role(jwt));
+        } catch (RuntimeException ex) {
+            throw ex;
+        }
+    }
+
+    @Override
+    @Transactional
+    public Tokens issueForAuthenticatedUser(UUID userId, Role role) {
+        try {
+            blacklist.requireAvailable();
+            var r = new RefreshToken();
+            if (role == Role.MENTOR) r.setMentor(mentors.findById(userId).orElseThrow(this::invalid));
+            else if (role == Role.STUDENT) r.setStudent(students.findById(userId).orElseThrow(this::invalid));
+            else throw invalid();
             r.setFamilyId(UUID.randomUUID());
             String raw=random();
             r.setTokenHash(hash(raw));
-            r.setExpiresAt(Instant.now().plus(Duration.ofDays(7)));
+            r.setExpiresAt(Instant.now().plusSeconds(refreshExpiration));
             initializeAudit(r);
+            Tokens result = mint(r, raw);
             repo.saveAndFlush(r);
             log.debug("Refresh token family created");
-            return mint(r,raw);
+            return result;
         }
         catch(ResponseStatusException ex) {
             if(ex.getStatusCode().value()>=500) {
@@ -115,7 +134,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
             throw ex;
         }
     }
-    @Transactional(noRollbackFor=ResponseStatusException.class) 
+    @Transactional(noRollbackFor=RefreshReuseException.class) 
     public Tokens rotate(String raw) {
         try {
             var first=lookup(raw);
@@ -129,6 +148,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
                 throw new RefreshReuseException();
             }
             if(r.isExpired())throw invalid();
+            blacklist.requireAvailable();
             var next=new RefreshToken();
             next.setMentor(r.getMentor());
             next.setStudent(r.getStudent());

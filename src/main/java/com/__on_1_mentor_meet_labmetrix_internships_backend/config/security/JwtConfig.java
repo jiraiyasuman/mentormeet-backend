@@ -123,14 +123,12 @@ public class JwtConfig {
             );
         };
 
-        OAuth2TokenValidator<Jwt> combinedValidator =
-                new DelegatingOAuth2TokenValidator<>(
-                        issuerValidator,
-                        audienceValidator,
-                        blacklistValidator
-                );
 
-        decoder.setJwtValidator(combinedValidator);
+        // Validate cryptographic claims before consulting Redis.
+        decoder.setJwtValidator(jwt -> {
+            var claims = new DelegatingOAuth2TokenValidator<>(issuerValidator, audienceValidator).validate(jwt);
+            return claims.hasErrors() ? claims : blacklistValidator.validate(jwt);
+        });
 
         return decoder;
     }

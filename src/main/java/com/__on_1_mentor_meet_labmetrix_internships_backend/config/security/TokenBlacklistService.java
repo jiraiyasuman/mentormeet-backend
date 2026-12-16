@@ -27,6 +27,9 @@ public class TokenBlacklistService {
 
 	public void blacklistToken(Jwt jwt) {
 
+        if (jwt == null || jwt.getId() == null || jwt.getId().isBlank() || jwt.getExpiresAt() == null) {
+            throw new IllegalArgumentException("Invalid JWT claims");
+        }
         Duration remaining = Duration.between(
             Instant.now(),
             jwt.getExpiresAt()
@@ -42,10 +45,21 @@ public class TokenBlacklistService {
         }
     }
 
+    public void requireAvailable() {
+        try {
+            String pong = redisTemplate.execute((org.springframework.data.redis.core.RedisCallback<String>) connection -> connection.ping());
+            if (!"PONG".equalsIgnoreCase(pong)) throw new IllegalStateException("Redis ping failed");
+        } catch (RuntimeException ex) {
+            org.slf4j.LoggerFactory.getLogger(TokenBlacklistService.class).error("Redis unavailable for token issuance", ex);
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "Authentication temporarily unavailable", ex);
+        }
+    }
+
     public boolean isBlacklisted(String jti) {
 
-        return Boolean.TRUE.equals(
-            redisTemplate.hasKey(PREFIX + jti)
-        );
+        if (jti == null || jti.isBlank()) return true;
+        Boolean result = redisTemplate.hasKey(PREFIX + jti);
+        if (result == null) throw new IllegalStateException("Indeterminate Redis blacklist result");
+        return result;
     }
 }

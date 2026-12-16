@@ -44,8 +44,6 @@ public class MentorCommonUtil {
 			// TODO: handle exception
 		}
 	}
-
-
 	private String generateResetToken(MentorUser mentorUser) {
 		// TODO Auto-generated method stub
 		UUID uuid = UUID.randomUUID();
@@ -58,18 +56,17 @@ public class MentorCommonUtil {
 		mentorPasswordResetToken.setCreatedAt(Instant.now());
 		mentorPasswordResetToken.setCreatedBy(mentorUser.getEmail());
 		mentorPasswordResetToken.setUpdatedAt(null);
-		mentorPasswordResetToken.setUpdatedBy(null);
-		
+		mentorPasswordResetToken.setUpdatedBy(null);	
 		MentorPasswordResetToken token = tokenRepository.save(mentorPasswordResetToken);
 		if(token != null) {
-			String endPointUrl = "http://localhost:8081/api/v1/mentor/reset-password";
+			String frontendUrl =
+				    "http://localhost:3000/template/mentor-forgot-password.html";
 			log.info("MentorCommonUtil{} : generateResetToken{} :  successMessage : 'reset Token generated successfully'");
-			return endPointUrl + "/"+ mentorPasswordResetToken.getToken();
+			return frontendUrl + "?token=" +mentorPasswordResetToken.getToken();
 		}
 		log.error("MentorCommonUtil{} : generateResetToken{} : errorMessage : 'reset Token could not be generated successfully'");
 		return null;
 	}
-	
 	private boolean hasExpired(LocalDateTime expiryDateTime) {
 		LocalDateTime currentDateTime = LocalDateTime.now();
 		log.info("MentorCommonUtil{} : expiryDateTime{}: successMessage : 'expiry date time of token has been successfully generated'");
