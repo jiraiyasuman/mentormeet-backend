@@ -1,4 +1,4 @@
 **
-!target/
-!target/videocall-0.0.1-SNAPSHOT.jar
+!pom.xml
+!src/
 !Dockerfile
