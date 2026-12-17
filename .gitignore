@@ -1,25 +1,33 @@
 # ============================================================
-# ENVIRONMENT VARIABLES AND SECRETS
+# SECRETS AND LOCAL CONFIGURATION
 # ============================================================
 
 .env
 .env.*
+*.env
 !.env.example
 !.env.template
+/env
 
 secrets/
 credentials/
 credentials.json
 secrets.json
+
 application-local.properties
 application-local.yml
 application-local.yaml
 application-secrets.properties
 application-secrets.yml
+application-secrets.yaml
 
-# ============================================================
-# SECURITY CERTIFICATES AND PRIVATE KEYS
-# ============================================================
+# Private migration/export data
+
+messages.jsonl
+mongo-export-config.yml
+mongo-export-config.yaml
+
+# Certificates and private keys
 
 *.pem
 *.key
@@ -32,11 +40,17 @@ application-secrets.yml
 *.cer
 
 # ============================================================
-# MAVEN BUILD OUTPUT
+# MAVEN AND JAVA GENERATED OUTPUT
 # ============================================================
 
 target/
-**/target/
+
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.hprof
 
 pom.xml.tag
 pom.xml.releaseBackup
@@ -46,37 +60,24 @@ release.properties
 dependency-reduced-pom.xml
 
 .mvn/timing.properties
-.mvn/wrapper/maven-wrapper.jar
 
-# Retain Maven Wrapper configuration
-!.mvn/wrapper/maven-wrapper.properties
-!mvnw
-!mvnw.cmd
+# This project uses the scripts-only Maven Wrapper.
+# Keep pom.xml, mvnw, mvnw.cmd and
+# .mvn/wrapper/maven-wrapper.properties under version control.
 
 # ============================================================
-# JAVA COMPILED FILES
+# IDE AND EDITOR METADATA
 # ============================================================
 
-*.class
-*.jar
-*.war
-*.ear
-*.nar
-*.hprof
-
-# ============================================================
-# INTELLIJ IDEA
-# ============================================================
+# IntelliJ IDEA
 
 .idea/
 *.iws
 *.iml
 *.ipr
-out/
+/out/
 
-# ============================================================
-# ECLIPSE / SPRING TOOL SUITE
-# ============================================================
+# Eclipse / Spring Tools Suite
 
 .apt_generated/
 .classpath
@@ -87,68 +88,56 @@ out/
 .sts4-cache/
 .metadata/
 .recommenders/
-bin/
+/bin/
 
-# ============================================================
-# VISUAL STUDIO CODE
-# ============================================================
+# Visual Studio Code
 
 .vscode/
 .history/
 *.code-workspace
 
-# ============================================================
-# NETBEANS
-# ============================================================
+# NetBeans / Gradle local output
 
 nbproject/private/
 nbbuild/
-dist/
 nbdist/
 .nb-gradle/
+/dist/
 
 # ============================================================
-# APPLICATION LOGS
+# APPLICATION LOGS AND JVM DIAGNOSTICS
 # ============================================================
 
-logs/
-log/
+/logs/
+/log/
+
 *.log
 *.log.*
-*.log.gz
-
-spring.log
-mentor-meet-backend.log
-
-# ============================================================
-# JVM CRASH AND MEMORY DUMP FILES
-# ============================================================
 
 hs_err_pid*
 replay_pid*
-java_pid*.hprof
 heapdump*
 threaddump*
 *.dump
 *.dumpstream
 
 # ============================================================
-# TESTING AND CODE COVERAGE
+# TESTING, COVERAGE AND SONARQUBE OUTPUT
 # ============================================================
 
-test-output/
-test-results/
+/test-output/
+/test-results/
+
 surefire-reports/
 failsafe-reports/
-coverage/
+
+/coverage/
+
 jacoco.exec
 jacoco-it.exec
 .jacoco/
-reports/
 
-# ============================================================
-# SONARQUBE
-# ============================================================
+/reports/
 
 .scannerwork/
 .sonar/
@@ -156,98 +145,88 @@ reports/
 report-task.txt
 
 # ============================================================
-# REDIS PERSISTENCE AND LOCAL DATA
+# DATABASE PERSISTENCE, BACKUPS AND EXPORTS
 # ============================================================
+
+# Redis
 
 dump.rdb
 appendonly.aof
 appendonlydir/
-redis-data/
-redis/data/
 
-# ============================================================
-# POSTGRESQL AND SUPABASE LOCAL DATA
-# ============================================================
+/redis-data/
+/redis/data/
 
-postgres-data/
-postgresql-data/
-pgdata/
-supabase/.temp/
-supabase/.branches/
+# PostgreSQL / Supabase
+
+/postgres-data/
+/postgresql-data/
+/pgdata/
+/supabase/.temp/
+/supabase/.branches/
 
 *.sql.gz
 *.sql.bak
 *.dump.sql
 
-# Retain Flyway SQL migration files
-!src/main/resources/db/migration/
-!src/main/resources/db/migration/*.sql
+# MongoDB (legacy exports only)
 
-# ============================================================
-# MONGODB LOCAL DATA
-# ============================================================
+/mongo-data/
+/mongodb-data/
+/mongodb-dump/
 
-mongo-data/
-mongodb-data/
-mongodb-dump/
 mongod.lock
 WiredTiger*
 *.bson
 
+# Normal Flyway migrations in src/main/resources/db/migration/
+# are intentionally NOT ignored. Commit the SQL source files.
+
 # ============================================================
-# DOCKER LOCAL CONFIGURATION
+# DOCKER LOCAL OUTPUT
 # ============================================================
 
 docker-compose.override.yml
 docker-compose.override.yaml
+
 compose.override.yml
 compose.override.yaml
 
-docker-data/
-docker-volumes/
-.docker/
+/docker-data/
+/docker-volumes/
+/.docker/
 
-# Retain Docker deployment configuration
-!Dockerfile
-!.dockerignore
-!docker-compose.yml
-!docker-compose.yaml
-!compose.yml
-!compose.yaml
+# Keep Dockerfile, .dockerignore and shared compose files tracked.
 
 # ============================================================
-# JENKINS AND CI/CD GENERATED FILES
+# JENKINS AND CI/CD GENERATED DATA
 # ============================================================
 
-.jenkins/
-jenkins_home/
-jenkins-data/
-jenkins-workspace/
-workspace/
-builds/
+/.jenkins/
+/jenkins_home/
+/jenkins-data/
+/jenkins-workspace/
+/workspace/
+/builds/
 
-# Retain pipeline configuration
-!Jenkinsfile
-!Jenkinsfile.dev
-!Jenkinsfile.prod
+# Keep Jenkinsfile and GitHub Actions workflows tracked.
 
 # ============================================================
-# PROMETHEUS, GRAFANA AND OPENTELEMETRY
+# OBSERVABILITY LOCAL DATA
 # ============================================================
 
-prometheus-data/
-grafana-data/
-otel-data/
-tempo-data/
-loki-data/
-observability-data/
+/prometheus-data/
+/grafana-data/
+/otel-data/
+/tempo-data/
+/loki-data/
+/observability-data/
 
 # ============================================================
-# FRONTEND / NODE.JS
+# FRONTEND GENERATED OUTPUT (IF PRESENT)
 # ============================================================
 
 node_modules/
-**/node_modules/
 
 .next/
 .nuxt/
@@ -265,12 +244,13 @@ pnpm-debug.log*
 *.tsbuildinfo
 
 # ============================================================
-# TEMPORARY FILES AND CACHE
+# TEMPORARY FILES AND CACHES
 # ============================================================
 
-tmp/
-temp/
-.cache/
+/tmp/
+/temp/
+/.cache/
+
 *.tmp
 *.temp
 *.bak
@@ -281,8 +261,10 @@ temp/
 *.orig
 
 # ============================================================
-# WINDOWS OPERATING SYSTEM
+# OPERATING SYSTEM METADATA
 # ============================================================
+
+# Windows
 
 Thumbs.db
 Thumbs.db:encryptable
@@ -290,9 +272,7 @@ Desktop.ini
 $RECYCLE.BIN/
 *.lnk
 
-# ============================================================
-# MACOS OPERATING SYSTEM
-# ============================================================
+# macOS
 
 .DS_Store
 .AppleDouble
@@ -301,37 +281,22 @@ $RECYCLE.BIN/
 .Spotlight-V100/
 .Trashes/
 
-# ============================================================
-# LINUX OPERATING SYSTEM
-# ============================================================
+# Linux
 
 .directory
 .Trash-*
 .nfs*
 
 # ============================================================
-# APPLICATION CONFIGURATION TO RETAIN
+# TRACKED SOURCE AND DEPLOYMENT CONFIGURATION
 # ============================================================
 
-!src/main/resources/application.properties
-!src/main/resources/application-dev.properties
-!src/main/resources/application-test.properties
-!src/main/resources/application-prod.properties
+# Do not ignore ordinary source/configuration files:
+# src/main/java/, src/test/java/, src/main/resources/,
+# application.properties and shared Spring profiles, Flyway SQL,
+# pom.xml, Maven Wrapper scripts, Dockerfile, .dockerignore,
+# Jenkinsfile, .github/workflows/, .gitignore, .gitattributes.
 
-# ============================================================
-# PROJECT DOCUMENTATION AND BUILD CONFIGURATION
-# ============================================================
-
-!README.md
-!pom.xml
-!.gitignore
-!.gitattributes
-!.github/workflows/*.yml
-!.github/workflows/*.yaml
-# Private chat migration exports and credential files
-.env
-.env.*
-!.env.example
-env
-messages.jsonl
-mongo-export-config.yml
+# Shared application configuration must use environment-variable
+# placeholders for passwords, tokens and keys. Gitignore does not
+# protect secrets embedded in tracked files.
