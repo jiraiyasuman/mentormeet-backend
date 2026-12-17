@@ -39,7 +39,7 @@ RUN set -eu; \
     if [ -z "$app_jar" ]; then \
         echo "ERROR: No executable Spring Boot JAR produced. Check spring-boot-maven-plugin." >&2; exit 1; \
     fi; \
-    cp "$app_jar" /build/app.jar; \
+    cp "$app_jar" /build/videocall-0.0.1-SNAPSHOT.jar; \
     echo "Executable Spring Boot JAR verified: $app_jar"; \
     rm -f /tmp/jar-entries.txt
 
@@ -70,4 +70,4 @@ HEALTHCHECK --interval=20s --timeout=5s --start-period=90s --retries=5 \
 
 # Railway dynamic port support
 
-ENTRYPOINT ["sh", "-c", "exec java -jar /app/app.jar --server.address=0.0.0.0 --server.port=${PORT:-${SERVER_PORT:-8081}}"]
+ENTRYPOINT ["sh", "-c", "exec java -jar /app/videocall-0.0.1-SNAPSHOT.jar --server.address=0.0.0.0 --server.port=${PORT:-${SERVER_PORT:-8081}}"]
