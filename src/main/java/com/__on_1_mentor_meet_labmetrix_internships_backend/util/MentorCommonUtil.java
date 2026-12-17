@@ -60,7 +60,7 @@ public class MentorCommonUtil {
 		MentorPasswordResetToken token = tokenRepository.save(mentorPasswordResetToken);
 		if(token != null) {
 			String frontendUrl =
-				    "http://localhost:3000/template/mentor-forgot-password.html";
+				    "https://mentormeet-frontend-three.vercel.app/template/mentor-forgot-password.html";
 			log.info("MentorCommonUtil{} : generateResetToken{} :  successMessage : 'reset Token generated successfully'");
 			return frontendUrl + "?token=" +mentorPasswordResetToken.getToken();
 		}
