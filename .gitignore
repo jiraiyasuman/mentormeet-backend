@@ -328,3 +328,10 @@ $RECYCLE.BIN/
 !.gitattributes
 !.github/workflows/*.yml
 !.github/workflows/*.yaml
+# Private chat migration exports and credential files
+.env
+.env.*
+!.env.example
+env
+messages.jsonl
+mongo-export-config.yml

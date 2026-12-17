@@ -68,6 +68,7 @@ public class StudentUserServiceImpl implements StudentUserService {
         user.setCourse(request.getCourse());
         user.setSpecialization(request.getSpecialization());
         user.setLearningGoal(request.getLearningGoal());
+        user.setProfileImageUrl(request.getProfileImageUrl());
         // BaseEntity audit fields are non-null even without JPA auditing enabled.
         Instant now = Instant.now();
         user.setCreatedAt(now);

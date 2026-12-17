@@ -82,6 +82,11 @@ public class CommonSecurityConfig {
                                 "/api/v1/student/reset-password"
                         ).permitAll()
 
+                        // Refresh/revoke authenticate the existing opaque refresh token in the request body.
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/auth/tokens/refresh",
+                                "/api/v1/auth/tokens/revoke").permitAll()
+
                         // Remaining endpoints require JWT
                         .anyRequest().authenticated()
                 )

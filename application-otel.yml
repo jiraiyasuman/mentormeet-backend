@@ -93,13 +93,9 @@ spring:
     validate-on-migrate: true
     clean-disabled: true
   # ==========================================
-  # MONGODB AND REDIS
+  # REDIS
   # ==========================================
   data:
-    mongodb:
-      uri: ${MONGODB_URI}
-      uuid-representation: standard
-      auto-index-creation: false
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
@@ -275,13 +271,10 @@ management:
             - readinessState
             - db
             - redis
-            - mongo
   health:
     db:
       enabled: true
     redis:
-      enabled: true
-    mongo:
       enabled: true
   # ==========================================
   # PROMETHEUS METRICS
@@ -346,8 +339,6 @@ logging:
     org.flywaydb: INFO
     org.springframework.security: WARN
     org.springframework.data.redis: WARN
-    org.springframework.data.mongodb: WARN
-    org.mongodb.driver: WARN
     org.hibernate.SQL: WARN
     org.hibernate.orm.jdbc.bind: "OFF"
     com.zaxxer.hikari: INFO

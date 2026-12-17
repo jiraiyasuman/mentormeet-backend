@@ -7,7 +7,7 @@ public final class ServiceViews {
  public record Session(UUID id,UUID room,SessionStatus status,Instant start,int minutes) {}
  public record Code(UUID id,CodeLanguage language,byte[] snapshot,long revision) {}
  public record Run(UUID id,RunStatus status,String output,Integer exitCode) {}
- public record Chat(String id,UUID sessionId,UUID senderId,Role senderRole,UUID clientMsgId,long sequence,MessageType type,CodeLanguage language,String content,Instant createdAt) {}
+ public record Chat(String id,UUID sessionId,UUID senderId,Role senderRole,UUID clientMsgId,long sequence,MessageType type,CodeLanguage language,String content,Instant createdAt) { @Override public String toString(){return "Chat[redacted]";} }
  public record Tokens(String accessToken, @com.fasterxml.jackson.annotation.JsonIgnore String refreshToken) {
   @Override
 public String toString() {

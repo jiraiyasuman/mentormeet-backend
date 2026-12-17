@@ -14,16 +14,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import com.__on_1_mentor_meet_labmetrix_internships_backend.util.CommonUtil;
 
-import lombok.extern.slf4j.Slf4j;
-@Slf4j
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
 	Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<?> handleException(Exception e) {
-		log.error("GlobalExceptionHandler : handleException() : {}", e.getMessage());
-		return CommonUtil.createErrorResponseMessage(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+		log.error("Unhandled application error; type={}", e.getClass().getName());
+		return CommonUtil.createErrorResponseMessage("Internal server error.", HttpStatus.INTERNAL_SERVER_ERROR);
 	}
 	
 	@ExceptionHandler(AccessDeniedException.class)
@@ -46,8 +44,8 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(NullPointerException.class)
 	public ResponseEntity<?> handleNullPointerException(Exception e) {
-		log.error("GlobalExceptionHandler : handleNullPointerException() : {}", e.getMessage());
-		return CommonUtil.createErrorResponseMessage(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+		log.error("Unexpected null value; type={}", e.getClass().getName());
+		return CommonUtil.createErrorResponseMessage("Internal server error.", HttpStatus.INTERNAL_SERVER_ERROR);
 	}
 
 	@ExceptionHandler(ResourceNotFoundException.class)

@@ -1,7 +1,6 @@
 package com.__on_1_mentor_meet_labmetrix_internships_backend.dto;
 import jakarta.validation.constraints.*;
 
-import lombok.*;
 
 import java.util.UUID;
 
@@ -81,8 +80,7 @@ public class MessageRequestDto {
 
 	@Override
 	public String toString() {
-		return "MessageRequestDto [sessionId=" + sessionId + ", clientMsgId=" + clientMsgId + ", type=" + type
-				+ ", language=" + language + ", content=" + content + "]";
+		return "MessageRequestDto[redacted]";
 	}
     
 }

@@ -1,174 +1,58 @@
 package com.__on_1_mentor_meet_labmetrix_internships_backend.entity;
-import lombok.*;
 
+import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
+import com.__on_1_mentor_meet_labmetrix_internships_backend.entity.constant.*;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.CreatedDate;
-
-import org.springframework.data.mongodb.core.mapping.Document;
-
-import com.__on_1_mentor_meet_labmetrix_internships_backend.entity.constant.CodeLanguage;
-import com.__on_1_mentor_meet_labmetrix_internships_backend.entity.constant.MessageType;
-import com.__on_1_mentor_meet_labmetrix_internships_backend.entity.constant.Role;
-
-import org.springframework.data.mongodb.core.index.CompoundIndex;
-import org.springframework.data.mongodb.core.index.CompoundIndexes;
-
-@Document(collection = "messages")
-@CompoundIndexes({
-
-    @CompoundIndex(
-        name = "uq_message_retry",
-        def = "{'sessionId':1,'senderRole':1,"
-            + "'senderId':1,'clientMsgId':1}",
-        unique = true
-    ),
-
-    @CompoundIndex(
-        name = "idx_message_history",
-        def = "{'sessionId':1,'sequence':-1,'_id':-1}"
-    ),
-
-    @CompoundIndex(
-        name = "uq_session_sequence",
-        def = "{'sessionId':1,'sequence':1}",
-        unique = true
-    )
-
+/** A durable session chat message in Supabase PostgreSQL. */
+@Entity
+@Table(schema="public", name="session_messages", uniqueConstraints={
+    @UniqueConstraint(name="uq_chat_sequence", columnNames={"session_id","sequence"}),
+    @UniqueConstraint(name="uq_chat_retry", columnNames={"session_id","sender_role","sender_id","client_msg_id"})
 })
 public class Message {
-
-    @Id
+    @Id @GeneratedValue(strategy=GenerationType.UUID)
+    @Column(length=64, nullable=false, updatable=false)
     private String id;
-
+    @Column(name="session_id", nullable=false, updatable=false)
     private UUID sessionId;
-
+    @Column(name="sender_id", nullable=false, updatable=false)
     private UUID senderId;
-
+    @Enumerated(EnumType.STRING)
+    @Column(name="sender_role", nullable=false, length=20, updatable=false)
     private Role senderRole;
-
+    @Column(name="client_msg_id", nullable=false, updatable=false)
     private UUID clientMsgId;
-
+    @Column(nullable=false, updatable=false)
     private long sequence;
-
-    @Builder.Default
-    private MessageType type = MessageType.TEXT;
-
+    @Enumerated(EnumType.STRING)
+    @Column(nullable=false, length=20, updatable=false)
+    private MessageType type;
+    @Enumerated(EnumType.STRING)
+    @Column(length=20, updatable=false)
     private CodeLanguage language;
-
+    @Column(nullable=false, columnDefinition="text", updatable=false)
     private String content;
-
-    @CreatedDate
+    @Column(name="created_at", nullable=false, updatable=false)
     private Instant createdAt;
 
-	public String getId() {
-		return id;
-	}
-
-	public void setId(String id) {
-		this.id = id;
-	}
-
-	public UUID getSessionId() {
-		return sessionId;
-	}
-
-	public void setSessionId(UUID sessionId) {
-		this.sessionId = sessionId;
-	}
-
-	public UUID getSenderId() {
-		return senderId;
-	}
-
-	public void setSenderId(UUID senderId) {
-		this.senderId = senderId;
-	}
-
-	public Role getSenderRole() {
-		return senderRole;
-	}
-
-	public void setSenderRole(Role senderRole) {
-		this.senderRole = senderRole;
-	}
-
-	public UUID getClientMsgId() {
-		return clientMsgId;
-	}
-
-	public void setClientMsgId(UUID clientMsgId) {
-		this.clientMsgId = clientMsgId;
-	}
-
-	public long getSequence() {
-		return sequence;
-	}
-
-	public void setSequence(long sequence) {
-		this.sequence = sequence;
-	}
-
-	public MessageType getType() {
-		return type;
-	}
-
-	public void setType(MessageType type) {
-		this.type = type;
-	}
-
-	public CodeLanguage getLanguage() {
-		return language;
-	}
-
-	public void setLanguage(CodeLanguage language) {
-		this.language = language;
-	}
-
-	public String getContent() {
-		return content;
-	}
-
-	public void setContent(String content) {
-		this.content = content;
-	}
-
-	public Instant getCreatedAt() {
-		return createdAt;
-	}
-
-	public void setCreatedAt(Instant createdAt) {
-		this.createdAt = createdAt;
-	}
-
-	public Message(String id, UUID sessionId, UUID senderId, Role senderRole, UUID clientMsgId, long sequence,
-			MessageType type, CodeLanguage language, String content, Instant createdAt) {
-		super();
-		this.id = id;
-		this.sessionId = sessionId;
-		this.senderId = senderId;
-		this.senderRole = senderRole;
-		this.clientMsgId = clientMsgId;
-		this.sequence = sequence;
-		this.type = type;
-		this.language = language;
-		this.content = content;
-		this.createdAt = createdAt;
-	}
-
-	public Message() {
-		super();
-		// TODO Auto-generated constructor stub
-	}
-
-	@Override
-	public String toString() {
-		return "Message [id=" + id + ", sessionId=" + sessionId + ", senderId=" + senderId + ", senderRole="
-				+ senderRole + ", clientMsgId=" + clientMsgId + ", sequence=" + sequence + ", type=" + type
-				+ ", language=" + language + ", content=" + content + ", createdAt=" + createdAt + "]";
-	}
-    
-    
+    protected Message() {}
+    public Message(UUID sessionId, UUID senderId, Role senderRole, UUID clientMsgId,
+                   long sequence, MessageType type, CodeLanguage language, String content, Instant createdAt) {
+        this.sessionId=sessionId; this.senderId=senderId; this.senderRole=senderRole;
+        this.clientMsgId=clientMsgId; this.sequence=sequence; this.type=type;
+        this.language=language; this.content=content; this.createdAt=createdAt;
+    }
+    public String getId(){return id;}
+    public UUID getSessionId(){return sessionId;}
+    public UUID getSenderId(){return senderId;}
+    public Role getSenderRole(){return senderRole;}
+    public UUID getClientMsgId(){return clientMsgId;}
+    public long getSequence(){return sequence;}
+    public MessageType getType(){return type;}
+    public CodeLanguage getLanguage(){return language;}
+    public String getContent(){return content;}
+    public Instant getCreatedAt(){return createdAt;}
+    @Override public String toString(){return "Message[redacted]";}
 }

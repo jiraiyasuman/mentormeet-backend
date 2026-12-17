@@ -14,6 +14,9 @@ public class StudentRegistrationDto {
  @Size(max=100) private String course;
  @Size(max=100) private String specialization;
  @Size(max=500) private String learningGoal;
+ @Size(max=500)
+ @Pattern(regexp = "^https?://\\S+$", message = "Profile image URL must use HTTP or HTTPS")
+ private String profileImageUrl;
  public StudentRegistrationDto(@NotBlank String username,
 		@NotBlank @Size(max = 100) String fullName, @NotBlank @Email @Size(max = 150) String email,
 		@NotBlank String password,
@@ -28,6 +31,18 @@ public class StudentRegistrationDto {
 	this.course = course;
 	this.specialization = specialization;
 	this.learningGoal = learningGoal;
+ }
+ public StudentRegistrationDto(String username, String fullName, String email,
+        String password, String institution, String course, String specialization,
+        String learningGoal, String profileImageUrl) {
+    this(username, fullName, email, password, institution, course, specialization, learningGoal);
+    this.profileImageUrl = profileImageUrl;
+ }
+ public String getProfileImageUrl() {
+    return profileImageUrl;
+ }
+ public void setProfileImageUrl(String profileImageUrl) {
+    this.profileImageUrl = profileImageUrl;
  }
  public StudentRegistrationDto() {
 	super();

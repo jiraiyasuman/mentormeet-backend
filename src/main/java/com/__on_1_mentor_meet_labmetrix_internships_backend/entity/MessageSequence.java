@@ -2,10 +2,9 @@ package com.__on_1_mentor_meet_labmetrix_internships_backend.entity;
 
 import lombok.*;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document(collection = "message_sequences")
+import org.springframework.data.annotation.Id;
+
 public class MessageSequence {
 
     @Id

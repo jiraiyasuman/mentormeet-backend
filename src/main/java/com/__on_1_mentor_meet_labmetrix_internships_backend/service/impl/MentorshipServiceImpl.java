@@ -10,8 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.security.oauth2.jwt.Jwt;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.entity.*;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.entity.constant.*;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.repository.*;
@@ -19,7 +17,6 @@ import com.__on_1_mentor_meet_labmetrix_internships_backend.service.*;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.dto.*;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.dto.ServiceViews.*;
 @Service
-@Slf4j
 public class MentorshipServiceImpl implements MentorshipService {
     private final MentorshipRepository repo;
     private final MentorUserRepository mentors;
@@ -45,11 +42,18 @@ public class MentorshipServiceImpl implements MentorshipService {
             if(guard.role(jwt)!=Role.STUDENT)throw SessionGuard.denied();
             var s=students.findById(guard.id(jwt)).orElseThrow();
             var m=mentors.findById(mentor).filter(x->x.getStatus()==UserStatus.ACTIVE).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
-            if(repo.existsByStudent_IdAndMentor_Id(s.getId(),mentor))throw new ResponseStatusException(HttpStatus.CONFLICT);
+            if(repo.existsByStudent_IdAndMentor_Id(s.getId(),mentor))throw new ResponseStatusException(HttpStatus.CONFLICT,"A mentorship request already exists. Refresh requests to see its status.");
             var link=new Mentorship();
             link.setStudent(s);
             link.setMentor(m);
             link.setStatus(MentorshipStatus.PENDING);
+            // The existing BaseEntity declares non-null audit columns.
+            Instant now=Instant.now();
+            String actor=guard.id(jwt).toString();
+            link.setCreatedAt(now);
+            link.setUpdatedAt(now);
+            link.setCreatedBy(actor);
+            link.setUpdatedBy(actor);
             var saved=repo.saveAndFlush(link);
             log.info("Mentorship request staged | id={}",saved.getId());
             return view(saved);
@@ -74,8 +78,10 @@ public class MentorshipServiceImpl implements MentorshipService {
             guard.account(jwt);
             var m=repo.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
             if(guard.role(jwt)!=Role.MENTOR||!m.isParticipant(guard.id(jwt),guard.role(jwt)))throw SessionGuard.denied();
-            if(m.getStatus()!=MentorshipStatus.PENDING)throw new ResponseStatusException(HttpStatus.CONFLICT);
+            if(m.getStatus()!=MentorshipStatus.PENDING)throw new ResponseStatusException(HttpStatus.CONFLICT,"This request has already been decided. Refresh requests.");
             m.setStatus(accept?MentorshipStatus.ACTIVE:MentorshipStatus.REJECTED);
+            m.setUpdatedAt(Instant.now());
+            m.setUpdatedBy(guard.id(jwt).toString());
             var saved=repo.saveAndFlush(m);
             log.info("Mentorship decision staged | id={} status={}",saved.getId(),saved.getStatus());
             return view(saved);
