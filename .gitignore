@@ -1,4 +1,4 @@
-cat > .dockerignore <<'EOF'
+# Include only files required for the Maven build
 **
 !Dockerfile
 !.dockerignore
@@ -6,21 +6,40 @@ cat > .dockerignore <<'EOF'
 !src/
 !src/**
 
+# Environment variables and credentials
 **/.env
 **/.env.*
+**/*.env
 **/secrets/
 **/credentials/
 **/credentials.json
 **/secrets.json
+
+# Local Spring Boot configurations
 **/application-local.properties
 **/application-local.yml
 **/application-local.yaml
 **/application-secrets.properties
 **/application-secrets.yml
 **/application-secrets.yaml
+
+# Certificates and private keys
 **/*.pem
 **/*.key
 **/*.p12
 **/*.jks
 **/*.pfx
-EOF
+**/*.keystore
+**/*.truststore
+**/*.crt
+**/*.cer
+
+# Generated Maven artifacts
+**/target/
+**/*.class
+**/*.jar
+
+# Private database exports
+**/messages.jsonl
+**/mongo-export-config.yml
+**/mongo-export-config.yaml
