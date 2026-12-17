@@ -8,7 +8,7 @@ COPY pom.xml .
 COPY src/ ./src/
 
 RUN mvn -B -ntp -DskipTests clean package \
-    && cp target/videocall-0.0.1-SNAPSHOT.jar /build/app.jar
+    && cp target/videocall-0.0.1-SNAPSHOT.jar /build/videocall-0.0.1-SNAPSHOT.jar
 
 # Stage 2: Production runtime
 FROM eclipse-temurin:17-jre-jammy
@@ -32,4 +32,4 @@ EXPOSE 8081
 HEALTHCHECK --interval=20s --timeout=5s --start-period=90s --retries=5 \
     CMD curl -fsS "http://127.0.0.1:${MANAGEMENT_PORT:-9091}/actuator/health/readiness" || exit 1
 
-ENTRYPOINT ["sh", "-c", "exec java -jar /app/app.jar --server.address=0.0.0.0 --server.port=${PORT:-${SERVER_PORT:-8081}}"]
+ENTRYPOINT ["sh", "-c", "exec java -jar /app/videocall-0.0.1-SNAPSHOT.jar --server.address=0.0.0.0 --server.port=${PORT:-${SERVER_PORT:-8081}}"]
