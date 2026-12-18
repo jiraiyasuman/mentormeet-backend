@@ -1,12 +1,10 @@
-# Stage 1: Build Java 17 Spring Boot application
-
+# Build the Java 17 / Spring Boot application from source.
 FROM maven:3.9-eclipse-temurin-17 AS build
-
 WORKDIR /build
 
+# Only approved source files are admitted by the Docker ignore files.
+# A single COPY permits useful diagnostics even when src/ is missing.
 COPY . .
-
-# Verify build context before starting Maven
 
 RUN set -eu; \
     if [ ! -f pom.xml ]; then \
@@ -19,8 +17,6 @@ RUN set -eu; \
         echo "ERROR: application.properties missing from build context." >&2; exit 1; \
     fi; \
     echo "Build context verified: pom.xml, Java source and application.properties present."
-
-# Build and verify the executable Spring Boot JAR
 
 RUN set -eu; \
     mvn -B -ntp -DskipTests clean package; \
@@ -43,12 +39,9 @@ RUN set -eu; \
     echo "Executable Spring Boot JAR verified: $app_jar"; \
     rm -f /tmp/jar-entries.txt
 
-# Stage 2: Production runtime
-
+# Runtime image: non-root Java 17, no Maven cache or source copied.
 FROM eclipse-temurin:17-jre-jammy AS runtime
-
 WORKDIR /app
-
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
@@ -56,21 +49,12 @@ RUN apt-get update \
     && useradd -u 10001 -g app -M -s /usr/sbin/nologin app
 
 COPY --from=build --chown=10001:10001 /build/videocall-0.0.1-SNAPSHOT.jar /app/videocall-0.0.1-SNAPSHOT.jar
-
-RUN mkdir -p /app/logs \
-&& chown -R 10001:10001 /app/logs
-
 USER 10001:10001
-
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError -Djava.io.tmpdir=/tmp"
-
 EXPOSE 8081
 
-# Internal Spring Boot Actuator health check
+# Do not configure an unauthenticated readiness probe against the protected
+# management endpoint. Use the platform's existing health configuration.
 
-HEALTHCHECK --interval=20s --timeout=5s --start-period=90s --retries=5 \
-    CMD curl -fsS "http://127.0.0.1:${MANAGEMENT_PORT:-9091}/actuator/health/readiness" || exit 1
-
-# Railway dynamic port support
-
+# Railway sets PORT; retain SERVER_PORT and local 8081 fallbacks.
 ENTRYPOINT ["sh", "-c", "exec java -jar /app/videocall-0.0.1-SNAPSHOT.jar --server.address=0.0.0.0 --server.port=${PORT:-${SERVER_PORT:-8081}}"]

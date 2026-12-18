@@ -1,19 +1,16 @@
 package com.__on_1_mentor_meet_labmetrix_internships_backend.recovery;
+
 import java.util.*;
-import java.time.*;
 import java.util.concurrent.Executor;
-import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.entity.constant.Role;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.service.*;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.controller.*;
 import com.__on_1_mentor_meet_labmetrix_internships_backend.dto.*;
+
 public class PasswordRecoverySmoke {
     static void check(boolean ok, String name) { if (!ok) throw new AssertionError(name); }
     static void reject(Runnable r) {
@@ -101,31 +98,46 @@ public class PasswordRecoverySmoke {
             reject(()->store.consume(role,three.rawToken(),"NewPassword#2026"));
         }
         reject(()->PasswordRecoveryTokens.validatePassword("😀".repeat(20)));
-        var factory=new DefaultListableBeanFactory();
-        List<SimpleMailMessage> sent=new ArrayList<>();
-        JavaMailSenderImpl mail=new JavaMailSenderImpl(){
-            @Override public void send(SimpleMailMessage message){sent.add(message);}
-        };
-        factory.registerSingleton("testMail",mail);
         FakeLimiter limit=new FakeLimiter();
         Queue<Runnable> jobs=new ArrayDeque<>();
         Executor executor=jobs::add;
-        PasswordRecoveryService recovery=new PasswordRecoveryService(store,limit,
-                factory.getBeanProvider(JavaMailSender.class),executor,
-                "http://localhost:3000","sender@example.test","sender@example.test","fake-app-password");
+        List<String> sent=new ArrayList<>();
+        List<String> recipients=new ArrayList<>();
+        GmailPasswordRecoverySender gmail = new GmailPasswordRecoverySender(
+                new com.fasterxml.jackson.databind.ObjectMapper(),"","","","") {
+            @Override public boolean isConfigured(){return true;}
+            @Override public void send(String recipient,String subject,String text){
+                recipients.add(recipient); sent.add(text);
+            }
+        };
+        PasswordRecoveryService recovery=new PasswordRecoveryService(store,limit,gmail,executor,
+                "https://example.test");
         db.role=Role.MENTOR;
         recovery.request(Role.MENTOR,"missing@example.test","127.0.0.1");
         recovery.request(Role.MENTOR,"Example@Example.Test","127.0.0.1");
         check(sent.isEmpty()&&jobs.size()==2,"email processing after generic return");
         jobs.remove().run();jobs.remove().run();
         check(sent.size()==1,"one delivery only for existing account");
-        check(sent.get(0).getText().contains("/template/mentor-reset-password.html#token="),"fragment URL");
-        check(sent.get(0).getTo()[0].equals("example@example.test"),"mail to registered address");
+        check(sent.get(0).contains("/template/mentor-reset-password.html#token="),"mentor fragment URL");
+        check(recipients.get(0).equals("example@example.test"),"mail to registered address");
+        db.role=Role.STUDENT;
+        recovery.request(Role.STUDENT,"example@example.test","127.0.0.1");
+        jobs.remove().run();
+        check(sent.get(1).contains("/template/student-reset-password.html#token="),"student fragment URL");
         limit.allow=false;
         recovery.request(Role.MENTOR,"example@example.test","127.0.0.1");
         check(jobs.isEmpty(),"cooldown suppresses duplicate");
         check(!new ResetPasswordRequestDto("secret","NewPassword#2026").toString().contains("secret"),"DTO redacted");
-        
+        check(!new ForgotPasswordRequestDto("secret@example.test").toString().contains("secret"),"request DTO redacted");
+        var unconfigured = new GmailPasswordRecoverySender(new com.fasterxml.jackson.databind.ObjectMapper(),"","","","");
+        try {
+            new PasswordRecoveryService(store,limit,unconfigured,executor,"https://example.test")
+                .request(Role.MENTOR,"missing@example.test","127.0.0.1");
+            throw new AssertionError("missing Gmail settings should fail");
+        } catch(ResponseStatusException e) {
+            check(e.getStatusCode().value()==503,"missing Gmail config 503");
+        }
+
         jakarta.servlet.http.HttpServletRequest http = (jakarta.servlet.http.HttpServletRequest)
             java.lang.reflect.Proxy.newProxyInstance(PasswordRecoverySmoke.class.getClassLoader(),
                 new Class[]{jakarta.servlet.http.HttpServletRequest.class}, (object, method, params) ->
@@ -144,6 +156,6 @@ public class PasswordRecoverySmoke {
             }
         } catch(ReflectiveOperationException exception){throw new AssertionError(exception);}
 
-        System.out.println("PASS: both roles, hash storage, rotation, expiry, one-time use, password validation, BCrypt, refresh revocation SQL, asynchronous mail, generic unknown-account handling, cooldown, fragment URL, DTO redaction (mock JDBC/mail/Redis).");
+        System.out.println("PASS: both roles, hash storage, rotation, expiry, one-time use, password validation, BCrypt, refresh revocation SQL, asynchronous mail, generic unknown-account handling, cooldown, fragment URL, DTO redaction (mock JDBC/Gmail/Redis).");
     }
 }

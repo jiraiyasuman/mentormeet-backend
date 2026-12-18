@@ -1,24 +1,147 @@
-**
-!Dockerfile
-!.dockerignore
-!pom.xml
-!src/
-!src/**
+# ============================================================
+# MAVEN BUILD ARTIFACTS
+# ============================================================
 
+target/
+**/target/
+**/*.class
+**/*.jar
+**/*.war
+**/*.ear
+**/*.hprof
+
+# ============================================================
+# GIT AND VERSION CONTROL
+# ============================================================
+
+.git/
+.gitignore
+.gitattributes
+
+# ============================================================
+# ENVIRONMENT VARIABLES AND SECRETS
+# ============================================================
+
+env
+**/env
 **/.env
 **/.env.*
+**/*.env
+
 **/secrets/
 **/credentials/
 **/credentials.json
 **/secrets.json
+
 **/application-local.properties
 **/application-local.yml
 **/application-local.yaml
+
 **/application-secrets.properties
 **/application-secrets.yml
 **/application-secrets.yaml
+
+# ============================================================
+# SECURITY CERTIFICATES AND PRIVATE KEYS
+# ============================================================
+
 **/*.pem
 **/*.key
 **/*.p12
 **/*.jks
 **/*.pfx
+**/*.keystore
+**/*.truststore
+**/*.crt
+**/*.cer
+
+# ============================================================
+# IDE CONFIGURATION
+# ============================================================
+
+.idea/
+.vscode/
+.settings/
+.metadata/
+.classpath
+.project
+.factorypath
+**/*.iml
+out/
+
+# ============================================================
+# LOGS AND TEMPORARY FILES
+# ============================================================
+
+logs/
+log/
+**/*.log
+**/*.log.*
+tmp/
+temp/
+.cache/
+**/*.tmp
+**/*.bak
+**/*.dump
+
+# ============================================================
+# DATABASE PERSISTENCE AND PRIVATE EXPORTS
+# ============================================================
+
+redis-data/
+redis/data/
+postgres-data/
+postgresql-data/
+pgdata/
+mongo-data/
+mongodb-data/
+mongodb-dump/
+
+**/dump.rdb
+**/appendonly.aof
+**/appendonlydir/
+**/*.bson
+**/*.sql.gz
+**/*.sql.bak
+**/*.dump.sql
+**/messages.jsonl
+**/mongo-export-config.yml
+**/mongo-export-config.yaml
+
+# ============================================================
+# CI/CD AND OBSERVABILITY DATA
+# ============================================================
+
+jenkins_home/
+jenkins-data/
+docker-data/
+docker-volumes/
+prometheus-data/
+grafana-data/
+otel-data/
+coverage/
+reports/
+.scannerwork/
+
+# ============================================================
+# FRONTEND BUILD ARTIFACTS
+# ============================================================
+
+**/node_modules/
+**/.next/
+**/.nuxt/
+**/dist/
+
+# ============================================================
+# OPERATING SYSTEM FILES
+# ============================================================
+
+**/.DS_Store
+**/Thumbs.db
+**/Desktop.ini
+
+# ============================================================
+# REQUIRED BUILD FILES
+# pom.xml, Dockerfile, src/, Maven configuration
+# and Flyway migrations remain included by default.
+# ============================================================

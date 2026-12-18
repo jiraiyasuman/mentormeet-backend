@@ -1,5 +1,7 @@
-# Maven / Java build output
+# Keep pom.xml and src/ in the build context by default.
+# Exclude only generated output, local data, and credentials.
 
+# Maven / Java build output
 target/
 **/target/
 **/*.class
@@ -9,7 +11,6 @@ target/
 **/*.hprof
 
 # Version control and IDE files
-
 .git/
 .idea/
 .vscode/
@@ -20,7 +21,6 @@ target/
 .factorypath
 
 # Environment files and private configuration
-
 env
 **/.env
 **/.env.*
@@ -29,7 +29,6 @@ env
 **/credentials/
 **/credentials.json
 **/secrets.json
-
 **/application-local.properties
 **/application-local.yml
 **/application-local.yaml
@@ -38,7 +37,6 @@ env
 **/application-secrets.yaml
 
 # Certificates and private keys
-
 **/*.pem
 **/*.key
 **/*.p12
@@ -50,7 +48,6 @@ env
 **/*.cer
 
 # Local database data and private exports
-
 redis-data/
 redis/data/
 postgres-data/
@@ -61,7 +58,6 @@ mongodb-data/
 mongodb-dump/
 supabase/.temp/
 supabase/.branches/
-
 **/dump.rdb
 **/appendonly.aof
 **/appendonlydir/
@@ -69,26 +65,22 @@ supabase/.branches/
 **/*.sql.gz
 **/*.sql.bak
 **/*.dump.sql
-
 **/messages.jsonl
 **/mongo-export-config.yml
 **/mongo-export-config.yaml
 
-# Logs, temporary files and frontend output
-
+# Local logs, temporary files and frontend output
 logs/
 log/
 tmp/
 temp/
 .cache/
-
 **/*.log
 **/*.log.*
 **/node_modules/
 **/.next/
 **/.nuxt/
 **/coverage/
-
 docker-data/
 docker-volumes/
 jenkins_home/
@@ -99,4 +91,5 @@ otel-data/
 tempo-data/
 loki-data/
 
-# pom.xml and src/ remain included by default.
+# pom.xml, src/main/java, src/main/resources,
+# src/test and normal Flyway SQL are deliberately not excluded.
