@@ -46,15 +46,18 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -g 10001 app \
-    && useradd -u 10001 -g app -M -s /usr/sbin/nologin app
+    && useradd -u 10001 -g app -M -s /usr/sbin/nologin app \
+    && install -d -m 0750 -o 10001 -g 10001 /app/logs
 
 COPY --from=build --chown=10001:10001 /build/videocall-0.0.1-SNAPSHOT.jar /app/videocall-0.0.1-SNAPSHOT.jar
 USER 10001:10001
+ENV SPRING_PROFILES_ACTIVE=prod
+ENV LOGGING_FILE_NAME=/tmp/mentor-meet-backend.log
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError -Djava.io.tmpdir=/tmp"
 EXPOSE 8081
 
-# Do not configure an unauthenticated readiness probe against the protected
-# management endpoint. Use the platform's existing health configuration.
+# Railway probes /readyz on the public application listener; only health status is public.
+# The management listener remains private.
 
 # Railway sets PORT; retain SERVER_PORT and local 8081 fallbacks.
 ENTRYPOINT ["sh", "-c", "exec java -jar /app/videocall-0.0.1-SNAPSHOT.jar --server.address=0.0.0.0 --server.port=${PORT:-${SERVER_PORT:-8081}}"]

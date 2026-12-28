@@ -15,8 +15,6 @@ target/
 # ============================================================
 
 .git/
-.gitignore
-.gitattributes
 
 # ============================================================
 # ENVIRONMENT VARIABLES AND SECRETS
@@ -145,3 +143,7 @@ reports/
 # pom.xml, Dockerfile, src/, Maven configuration
 # and Flyway migrations remain included by default.
 # ============================================================
+# Keep sanitized templates under version control.
+!.env.example
+!railway.env.example
+!deploy/runtime.env.example

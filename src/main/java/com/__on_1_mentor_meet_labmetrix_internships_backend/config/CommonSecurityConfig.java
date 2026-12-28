@@ -64,6 +64,14 @@ public class CommonSecurityConfig {
                 		        "/api/v1/student/username/availability"
                 		).permitAll()
 
+                        // Public health status only; metrics and other management endpoints still require authentication.
+                        .requestMatchers(HttpMethod.GET,
+                                "/livez", "/readyz", "/actuator/health",
+                                "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
+                        .requestMatchers(HttpMethod.HEAD,
+                                "/livez", "/readyz", "/actuator/health",
+                                "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
+
                         // Registration and login
                         .requestMatchers(
                                 HttpMethod.POST,
